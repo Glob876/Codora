@@ -146,6 +146,8 @@ jobs:
           sudo chmod 4755 desktop/node_modules/electron/dist/chrome-sandbox
 
       - name: Run Electron desktop smoke test
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: xvfb-run -a desktop/node_modules/.bin/electron desktop/smoke.cjs
 
   console-smoke:
