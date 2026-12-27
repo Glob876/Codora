@@ -49,6 +49,21 @@ dialog.showOpenDialog = async (_window, options) => {
   };
 };
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function saveShot(win, dest) {
+  // Debug screenshots only; Xvfb can intermittently fail Chromium capture.
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      fs.writeFileSync(dest, (await win.webContents.capturePage()).toPNG());
+      return;
+    } catch (error) {
+      if (attempt === 4) {
+        console.error("Screenshot skipped:", dest, error);
+        return;
+      }
+      await pause(200);
+    }
+  }
+}
 const deadline = setTimeout(() => {
   console.error("Smoke test timed out");
   app.exit(1);
@@ -84,10 +99,7 @@ app.on("browser-window-created", (_event, win) => {
         "0px",
       );
       await pause(350);
-      fs.writeFileSync(
-        "/tmp/codora-welcome.png",
-        (await win.webContents.capturePage()).toPNG(),
-      );
+      await saveShot(win, "/tmp/codora-welcome.png");
       await js(
         "document.querySelector('#welcome [data-action=settings]').click()",
       );
@@ -100,10 +112,7 @@ app.on("browser-window-created", (_event, win) => {
         "#55d987",
       );
       await pause(250);
-      fs.writeFileSync(
-        "/tmp/typoha-settings.png",
-        (await win.webContents.capturePage()).toPNG(),
-      );
+      await saveShot(win, "/tmp/typoha-settings.png");
       await js(
         "document.querySelector('#dialog button[value=cancel]').click()",
       );
@@ -209,10 +218,7 @@ app.on("browser-window-created", (_event, win) => {
         /0\.84\)/,
       );
       await pause(250);
-      fs.writeFileSync(
-        "/tmp/codora-refinement-settings.png",
-        (await win.webContents.capturePage()).toPNG(),
-      );
+      await saveShot(win, "/tmp/codora-refinement-settings.png");
       await js(
         "document.querySelector('#dialog button[value=cancel]').click()",
       );
